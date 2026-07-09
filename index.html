@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MisCuentas · Dashboard de Gastos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f3ff; --white: #ffffff; --border: #e4e0f5;
+      --text: #1e1b2e; --muted: #8b87a0; --soft: #f0eeff;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { background: var(--white); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; }
+    .logo-text { font-size: 20px; font-weight: 800; }
+    .logo-text span { color: #8b5cf6; }
+    .header-date { font-size: 13px; color: var(--muted); }
+    .mes-nav { display: flex; align-items: center; gap: 12px; }
+    .mes-nav button { background: var(--soft); border: none; border-radius: 8px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; color: var(--text); transition: background .15s; }
+    .mes-nav button:hover { background: var(--border); }
+    #mes-label { font-size: 14px; font-weight: 700; min-width: 130px; text-align: center; }
+    main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 28px; }
+    .summary-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+    .sum-card { background: var(--white); border: 1px solid var(--border); border-radius: 18px; padding: 24px 28px; }
+    .sum-card.hero { background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: transparent; color: white; }
+    .sum-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin-bottom: 10px; }
+    .sum-card.hero .sum-label { color: rgba(255,255,255,.7); }
+    .sum-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .sum-card.hero .sum-value { color: white; }
+    .sum-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .sum-card.hero .sum-sub { color: rgba(255,255,255,.65); }
+    .center-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: var(--white); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+    .panel-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 20px; }
+    .cat-list { display: flex; flex-direction: column; gap: 14px; }
+    .cat-row { display: flex; flex-direction: column; gap: 6px; }
+    .cat-top { display: flex; justify-content: space-between; align-items: center; }
+    .cat-name { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .cat-amount { font-size: 14px; font-weight: 700; }
+    .cat-bar-bg { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+    .form-panel { display: flex; flex-direction: column; gap: 14px; }
+    .form-row { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .form-input, .form-select { padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--text); background: var(--white); transition: border-color .15s; width: 100%; }
+    .form-input:focus, .form-select:focus { outline: none; border-color: #8b5cf6; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-add { width: 100%; padding: 13px; background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; border: none; border-radius: 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .15s, transform .1s; margin-top: 4px; }
+    .btn-add:hover { opacity: .9; }
+    .btn-add:active { transform: scale(.98); }
+    .gastos-list { display: flex; flex-direction: column; }
+    .gasto-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); animation: fadeUp .2s ease; }
+    .gasto-item:last-child { border-bottom: none; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform:none; } }
+    .gasto-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .gasto-info { flex: 1; min-width: 0; }
+    .gasto-desc { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gasto-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .gasto-amount { font-size: 14px; font-weight: 700; flex-shrink: 0; }
+    .btn-del { background: none; border: none; color: #cbd5e1; font-size: 18px; cursor: pointer; padding: 4px; border-radius: 6px; transition: color .15s; flex-shrink: 0; }
+    .btn-del:hover { color: #ef4444; }
+    .empty-list { text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px; }
+    .chart-wrap { display: flex; align-items: flex-end; gap: 10px; height: 100px; padding-top: 10px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; border-radius: 6px 6px 0 0; transition: height .4s ease; }
+    .bar-label { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; }
+    @media (max-width: 680px) {
+      .summary-row { grid-template-columns: 1fr 1fr; }
+      .summary-row .sum-card.hero { grid-column: 1/-1; }
+      .center-grid { grid-template-columns: 1fr; }
+      header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+      main { padding: 20px 14px 60px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo-text">Mis<span>Cuentas</span></div>
+  <div class="mes-nav">
+    <button onclick="cambiarMes(-1)">‹</button>
+    <div id="mes-label"></div>
+    <button onclick="cambiarMes(1)">›</button>
+  </div>
+  <div class="header-date" id="fecha-hoy"></div>
+</header>
+<main>
+  <div class="summary-row">
+    <div class="sum-card hero">
+      <div class="sum-label">Total gastado este mes</div>
+      <div class="sum-value" id="total-mes">$0</div>
+      <div class="sum-sub" id="total-sub">0 gastos registrados</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Mayor categoría</div>
+      <div class="sum-value" id="mayor-cat" style="font-size:18px; margin-top:4px;">—</div>
+      <div class="sum-sub" id="mayor-val"></div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Promedio por gasto</div>
+      <div class="sum-value" id="promedio">$0</div>
+      <div class="sum-sub">este mes</div>
+    </div>
+  </div>
+  <div class="center-grid">
+    <div class="panel">
+      <div class="panel-title">Por categoría</div>
+      <div class="cat-list" id="cat-list"></div>
+      <div style="margin-top:24px;">
+        <div class="panel-title">Distribución visual</div>
+        <div class="chart-wrap" id="chart-wrap"></div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="panel">
+        <div class="panel-title">Agregar gasto</div>
+        <div class="form-panel">
+          <div class="form-row">
+            <label class="form-label">Descripción</label>
+            <input class="form-input" id="inp-desc" type="text" placeholder="Ej: Mercado semanal"/>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label">Valor ($)</label>
+              <input class="form-input" id="inp-valor" type="number" min="0" placeholder="0"/>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Categoría</label>
+              <select class="form-select" id="inp-cat">
+                <option value="comida">🍔 Comida</option>
+                <option value="servicios">💡 Servicios</option>
+                <option value="hormiga">☕ Gastos hormiga</option>
+                <option value="salud">🏥 Salud</option>
+                <option value="universidad">📚 Universidad</option>
+                <option value="aseo">🧴 Aseo</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-add" onclick="agregarGasto()">+ Registrar gasto</button>
+        </div>
+      </div>
+      <div class="panel" style="flex:1;">
+        <div class="panel-title">Gastos del mes</div>
+        <div class="gastos-list" id="gastos-list">
+          <div class="empty-list">Aún no hay gastos este mes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  const CATS = {
+    comida:      { label:'Comida',         emoji:'🍔', color:'#f97316', bg:'#fff7ed' },
+    servicios:   { label:'Servicios',      emoji:'💡', color:'#3b82f6', bg:'#eff6ff' },
+    hormiga:     { label:'Gastos hormiga', emoji:'☕', color:'#ec4899', bg:'#fdf2f8' },
+    salud:       { label:'Salud',          emoji:'🏥', color:'#10b981', bg:'#ecfdf5' },
+    universidad: { label:'Universidad',    emoji:'📚', color:'#8b5cf6', bg:'#f5f3ff' },
+    aseo:        { label:'Aseo',           emoji:'🧴', color:'#06b6d4', bg:'#ecfeff' },
+  };
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  let mesActivo = new Date().getMonth();
+  let anioActivo = new Date().getFullYear();
+
+  function claveData() { return `miscuentas_${anioActivo}_${mesActivo}`; }
+  function cargarGastos() { try { return JSON.parse(localStorage.getItem(claveData())) || []; } catch { return []; } }
+  function guardarGastos(g) { localStorage.setItem(claveData(), JSON.stringify(g)); }
+  function cambiarMes(d) {
+    mesActivo += d;
+    if (mesActivo > 11) { mesActivo = 0; anioActivo++; }
+    if (mesActivo < 0)  { mesActivo = 11; anioActivo--; }
+    render();
+  }
+  function agregarGasto() {
+    const desc  = document.getElementById('inp-desc').value.trim();
+    const valor = parseFloat(document.getElementById('inp-valor').value);
+    const cat   = document.getElementById('inp-cat').value;
+    if (!desc || !valor || valor <= 0) { alert('Completa la descripción y el valor.'); return; }
+    const gastos = cargarGastos();
+    gastos.push({ id: Date.now(), desc, valor, cat, fecha: new Date().toLocaleDateString('es-CO', { day:'2-digit', month:'short' }) });
+    guardarGastos(gastos);
+    document.getElementById('inp-desc').value = '';
+    document.getElementById('inp-valor').value = '';
+    render();
+  }
+  function eliminarGasto(id) { guardarGastos(cargarGastos().filter(g => g.id !== id)); render(); }
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('es-CO'); }
+  function render() {
+    const gastos = cargarGastos();
+    const total  = gastos.reduce((s,g) => s + g.valor, 0);
+    const prom   = gastos.length ? total / gastos.length : 0;
+    document.getElementById('mes-label').textContent = `${MESES[mesActivo]} ${anioActivo}`;
+    document.getElementById('fecha-hoy').textContent = new Date().toLocaleDateString('es-CO', { weekday:'long', day:'numeric', month:'long' });
+    document.getElementById('total-mes').textContent = fmt(total);
+    document.getElementById('total-sub').textContent = `${gastos.length} gasto${gastos.length !== 1 ? 's' : ''} registrado${gastos.length !== 1 ? 's' : ''}`;
+    document.getElementById('promedio').textContent  = fmt(prom);
+    const porCat = {};
+    Object.keys(CATS).forEach(k => porCat[k] = 0);
+    gastos.forEach(g => porCat[g.cat] = (porCat[g.cat] || 0) + g.valor);
+    const mayorKey = Object.keys(porCat).reduce((a,b) => porCat[a] >= porCat[b] ? a : b);
+    const mayorVal = porCat[mayorKey];
+    document.getElementById('mayor-cat').textContent = mayorVal > 0 ? `${CATS[mayorKey].emoji} ${CATS[mayorKey].label}` : '—';
+    document.getElementById('mayor-val').textContent = mayorVal > 0 ? fmt(mayorVal) : '';
+    const maxVal = Math.max(...Object.values(porCat), 1);
+    document.getElementById('cat-list').innerHTML = Object.keys(CATS).map(k => {
+      const c = CATS[k]; const v = porCat[k] || 0; const barW = Math.round((v/maxVal)*100);
+      return `<div class="cat-row"><div class="cat-top"><div class="cat-name"><div class="cat-dot" style="background:${c.color}"></div>${c.label}</div><div class="cat-amount" style="color:${c.color}">${fmt(v)}</div></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${barW}%;background:${c.color}"></div></div></div>`;
+    }).join('');
+    document.getElementById('chart-wrap').innerHTML = Object.keys(CATS).map(k => {
+      const c = CATS[k]; const v = porCat[k] || 0; const h = maxVal > 0 ? Math.max(4, Math.round((v/maxVal)*88)) : 4;
+      return `<div class="bar-col"><div class="bar-fill" style="height:${h}px;background:${c.color};opacity:${v>0?1:0.15}"></div><div class="bar-label">${c.emoji}</div></div>`;
+    }).join('');
+    const lista = document.getElementById('gastos-list');
+    if (!gastos.length) { lista.innerHTML = '<div class="empty-list">Aún no hay gastos este mes.</div>'; return; }
+    lista.innerHTML = [...gastos].reverse().map(g => {
+      const c = CATS[g.cat];
+      return `<div class="gasto-item"><div class="gasto-icon" style="background:${c.bg};color:${c.color}">${c.emoji}</div><div class="gasto-info"><div class="gasto-desc">${g.desc}</div><div class="gasto-meta">${c.label} · ${g.fecha}</div></div><div class="gasto-amount" style="color:${c.color}">${fmt(g.valor)}</div><button class="btn-del" onclick="eliminarGasto(${g.id})" title="Eliminar">×</button></div>`;
+    }).join('');
+  }
+  render();
+</script>
+</body>
+</html>
